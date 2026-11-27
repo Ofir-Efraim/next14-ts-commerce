@@ -1,18 +1,27 @@
 import React from "react";
+import Link from "next/link";
 import styles from "./styles.module.css";
-import { OverridableComponent } from "@mui/material/OverridableComponent";
-import { SvgIconTypeMap } from "@mui/material";
+
 type checkoutButtonProps = {
-  Icon: OverridableComponent<SvgIconTypeMap<{}, "svg">> & {
-    muiName: string;
-  };
   text: string;
+  detail?: string;
+  cost: string;
+  href: string;
 };
-export default function CheckoutButton({ Icon, text }: checkoutButtonProps) {
+
+export default function CheckoutButton({
+  text,
+  detail,
+  cost,
+  href,
+}: checkoutButtonProps) {
   return (
-    <button className={styles.button}>
-      <Icon className={styles.icon} />
-      {text}
-    </button>
+    <Link href={href} className={styles.button}>
+      <span className={styles.text}>
+        <span className={styles.label}>{text}</span>
+        {detail && <span className={styles.detail}>{detail}</span>}
+      </span>
+      <span className={`price ${styles.cost}`}>{cost}</span>
+    </Link>
   );
 }

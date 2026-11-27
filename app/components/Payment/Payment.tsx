@@ -1,53 +1,51 @@
 import React from "react";
 import styles from "./styles.module.css";
-import bit from "@assets/bit_logo.jpeg";
 import paybox from "@assets/paybox_logo.png";
 import Image from "next/image";
 import { order } from "@/app/types";
+import Steps from "../Steps/Steps";
 type paymentProps = {
   order: order | null;
 };
 export default function Payment({ order }: paymentProps) {
   return (
-    <div className={styles.paymentContainer}>
-      <h2 className={styles.message}>תודה רבה על שבחרת בצחם</h2>
-      <h3 className={styles.location}>
-        {order?.address ? (
-          <>הזמנתך תגיע לכתובת {order.address}</>
-        ) : (
-          <>הזמנתך תחכה לך ב{order?.pickupSpot}</>
-        )}
-      </h3>
-      <p className={styles.price}>הזמנתך היא על סך ₪{order?.totalPrice}</p>
-      <div className={styles.payment}>
-        <h3 className={styles.optionsMessage}>
-          לתשלום בפייבוקס ניתן ללחוץ על האייקון הבא
-        </h3>
-        <div className={styles.paymentOptions}>
-          {/* <a
-            rel="noopener noreferrer"
-            target="_blank"
-            className={`${styles.paymentButton} ${styles.bit}`}
-            href="https://www.bitpay.co.il/app/me/A3F1EF64-310A-BF72-D7AD-FAC8BF9649E6E77C"
-          >
-            <Image
-              title="058-784-1713"
-              width={72}
-              height={72}
-              src={bit}
-              alt="bit"
-            />
-          </a> */}
-          <a
-            rel="noopener noreferrer"
-            target="_blank"
-            className={`${styles.paymentButton} ${styles.paybox}`}
-            href="https://links.payboxapp.com/G2TeFvil0Ub"
-          >
-            <Image width={54} height={54} src={paybox} alt="paybox" />
-          </a>
+    <section className={styles.paymentContainer}>
+      <Steps current={3} />
+      <h1 className={styles.message}>תודה רבה על שבחרת בצחם</h1>
+
+      <dl className={styles.facts}>
+        <div>
+          <dt>{order?.address ? "משלוח" : "איסוף"}</dt>
+          <dd>
+            {order?.address ? (
+              <>הזמנתך תגיע לכתובת {order.address}</>
+            ) : (
+              <>הזמנתך תחכה לך ב{order?.pickupSpot}</>
+            )}
+          </dd>
         </div>
+        <div>
+          <dt>לתשלום</dt>
+          <dd className={`price ${styles.amount}`}>
+            הזמנתך היא על סך ₪{order?.totalPrice}
+          </dd>
+        </div>
+      </dl>
+
+      <div className={styles.pay}>
+        <p className={styles.optionsMessage}>
+          לתשלום בפייבוקס ניתן ללחוץ על האייקון הבא
+        </p>
+        <a
+          rel="noopener noreferrer"
+          target="_blank"
+          className={`btn btn-lg btn-block ${styles.paymentButton}`}
+          href="https://links.payboxapp.com/G2TeFvil0Ub"
+        >
+          <Image width={28} height={28} src={paybox} alt="" />
+          תשלום ב-PayBox
+        </a>
       </div>
-    </div>
+    </section>
   );
 }

@@ -1,28 +1,87 @@
-.footerContainer {
+.footer {
   margin-top: auto;
-  box-sizing: border-box;
-  position: sticky;
-  bottom: 0;
-  width: 0;
+  border-top: var(--hairline);
+  background: var(--crumb-2);
 }
 
-.socialButtonsContainer {
+.inner {
+  display: grid;
+  gap: var(--s-6);
+  max-width: var(--max);
+  margin-inline: auto;
+  padding: var(--s-7) var(--gutter) calc(var(--s-6) + var(--safe-bottom));
+}
+
+.brand {
   display: flex;
   flex-direction: column;
-  margin: 10px;
-  gap: 10px;
+  gap: var(--s-1);
 }
 
-.socialButton {
-  position: relative;
-  display: block;
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  background-color: #fff;
-  font-size: 30px;
-  text-align: center;
-  line-height: 70px;
-  transition: 0.6s;
-  box-shadow: 0 5px 4px rgba(0, 0, 0, 0.5);
+.name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-xl);
+  line-height: 1;
+  color: var(--cocoa);
+}
+
+.tagline {
+  color: var(--text-2);
+}
+
+.kosher {
+  margin-top: var(--s-3);
+  font-size: var(--text-sm);
+  color: var(--text-2);
+  align-self: flex-start;
+}
+
+.links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.links li + li {
+  border-top: var(--hairline);
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 3rem;
+  text-decoration: none;
+}
+
+.link img {
+  flex-shrink: 0;
+}
+
+.label {
+  font-weight: 600;
+}
+
+.detail {
+  margin-inline-start: auto;
+  font-size: var(--text-sm);
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link:hover .label {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+}
+
+@media (min-width: 860px) {
+  .inner {
+    grid-template-columns: 1fr minmax(0, 24rem);
+    align-items: start;
+    gap: var(--s-8);
+  }
 }

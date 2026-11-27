@@ -3,51 +3,62 @@ import React, { useContext } from "react";
 import styles from "./styles.module.css";
 import { CartContext } from "@/app/CartContext";
 import Link from "next/link";
-import { Close } from "@mui/icons-material";
+
+const MINIMUM_ORDER = 60;
+
 export default function CartDetails() {
   const { cart, clearCart } = useContext(CartContext);
+  const blocked = cart.items.length === 0 || cart.totalPrice < MINIMUM_ORDER;
+  const missing = Math.max(0, MINIMUM_ORDER - cart.totalPrice);
   return (
-    <div className={styles.detailsContainer}>
-      <h2 className={styles.title}>סיכום פריטים</h2>
-      {cart.items.map((item) => (
-        <div key={item.id} className={styles.item}>
-          <span className={styles.itemPrice}>
-            ₪ {item.price * item.quantity}
-          </span>
-          <span className={styles.itemDescription}>
-            {item.name} <Close className={styles.x} /> {item.quantity}
-          </span>
-        </div>
-      ))}
+    <section className={styles.detailsContainer} aria-labelledby="cart-summary">
+      <h2 id="cart-summary" className={styles.title}>
+        סיכום פריטים
+      </h2>
+      <ul className={styles.lines}>
+        {cart.items.map((item) => (
+          <li key={item.id} className={styles.item}>
+            <span className={styles.itemDescription}>
+              {item.name}
+              <span className={styles.qty}>× {item.quantity}</span>
+            </span>
+            <span className="price">₪ {item.price * item.quantity}</span>
+          </li>
+        ))}
+      </ul>
       <div className={styles.totalPrice}>
-        <span className={styles.amount}>₪ {cart.totalPrice}</span>
-        <span className={styles.description}>מחיר כולל לתשלום</span>
+        <span>מחיר כולל לתשלום</span>
+        <span className={`price ${styles.amount}`}>₪ {cart.totalPrice}</span>
       </div>
-      <span className={styles.minimum}>מינימום הזמנה 60 שקלים</span>
+
+      <p className={styles.minimum} data-met={!blocked}>
+        {blocked
+          ? `מינימום הזמנה 60 שקלים. חסרים עוד ₪${missing}.`
+          : "מינימום הזמנה 60 שקלים"}
+      </p>
+
       <div className={styles.actions}>
         <Link
-          style={{
-            textDecoration: "none",
-            textAlign: "center",
-            pointerEvents: cart.items.length === 0 || cart.totalPrice < 60 ? "none" : "auto",
-            opacity: cart.items.length === 0 || cart.totalPrice < 60 ? "0.6" : "1",
-          }}
-          className={styles.action}
+          className="btn btn-lg btn-block"
           href={"/checkout"}
+          aria-disabled={blocked}
+          tabIndex={blocked ? -1 : undefined}
         >
           המשך הזמנה
         </Link>
-        <Link
-          style={{ textDecoration: "none", textAlign: "center" }}
-          className={styles.action}
-          href={"/products"}
-        >
-          חזרה למוצרים
-        </Link>
-        <button style={{cursor:"pointer"}} className={styles.action} onClick={() => clearCart()}>
-          נקה עגלה
-        </button>
+        <div className={styles.secondary}>
+          <Link className={styles.textAction} href={"/products"}>
+            חזרה למוצרים
+          </Link>
+          <button
+            type="button"
+            className={styles.textAction}
+            onClick={() => clearCart()}
+          >
+            נקה עגלה
+          </button>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }

@@ -16,8 +16,7 @@ export default function Home() {
   return (
     <main>
       {cart.items.length === 0 ? (
-        <p style={{ textAlign: "center", fontSize: "28px", direction: "rtl" }}>
-          עגלה ריקה, עובר למוצרים ...
+        <p className="redirect-note">עגלה ריקה, עובר למוצרים ...
         </p>
       ) : (
         <OrderSummary/>

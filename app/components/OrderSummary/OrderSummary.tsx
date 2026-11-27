@@ -1,21 +1,23 @@
 import React, { useContext, useEffect, useState } from "react";
 import styles from "./styles.module.css";
 import { CartContext } from "@/app/CartContext";
-import { Close } from "@mui/icons-material";
 import { CustomerContext } from "@/app/CustomerContext";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { submitOrder, is_coupon_code_valid } from "@/app/api";
 import { AxiosError } from "axios";
 import Loader from "../Loader/Loader";
+import Steps from "../Steps/Steps";
 
 export default function OrderSummary() {
-  const { cart, clearCart } = useContext(CartContext);
+  const { cart } = useContext(CartContext);
   const { orderType, customer, discountPercentage, setDiscountPercentage } =
     useContext(CustomerContext);
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [couponCode, setCouponCode] = useState("");
   const [couponMessage, setCouponMessage] = useState("");
+  const [couponValid, setCouponValid] = useState(false);
   useEffect(() => {
     return setDiscountPercentage(0);
   }, [setDiscountPercentage]);
@@ -50,16 +52,19 @@ export default function OrderSummary() {
     }
   };
 
-  const handleCouponCode = async () => {
+  const handleCouponCode = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     try {
       const response = await is_coupon_code_valid(couponCode);
       if (response.data.is_coupon_code_valid) {
         setDiscountPercentage(response.data.discount_percentage);
+        setCouponValid(true);
         setCouponMessage(
-          `! ${response.data.discount_percentage}% קוד קופון תקין חסכת `
+          `קוד קופון תקין, חסכת ${response.data.discount_percentage}%!`
         );
       } else {
         setDiscountPercentage(0);
+        setCouponValid(false);
         setCouponMessage("קוד קופון לא תקין");
       }
     } catch (error: AxiosError | any) {
@@ -73,77 +78,121 @@ export default function OrderSummary() {
     totalProductPrice * (1 - discountPercentage / 100)
   );
   const originalTotalPrice = totalProductPrice + totalDeliveryPrice;
+  const finalPrice = discountedPrice + totalDeliveryPrice;
+  const destination =
+    orderType === "delivery" ? customer.address : customer.pickupSpot;
 
   return (
-    <div className={styles.detailsContainer}>
-      <h2 className={styles.title}>סיכום פריטים</h2>
-      {cart.items.map((item) => (
-        <div key={item.id} className={styles.item}>
-          <span className={styles.itemPrice}>
-            ₪ {item.price * item.quantity}
-          </span>
-          <span className={styles.itemDescription}>
-            {item.name} <Close className={styles.x} /> {item.quantity}
-          </span>
-        </div>
-      ))}
+    <div className={`page page-narrow ${styles.page}`}>
+      <Steps current={2} />
+      <Link
+        href={orderType === "delivery" ? "/checkout/delivery" : "/checkout/pickup"}
+        className={styles.back}
+      >
+        עריכת פרטים
+      </Link>
+      <h1 className="page-title">סיכום הזמנה</h1>
 
-      {discountPercentage !== 0 && (
-        <div className={styles.discountMessage}>
-          <span className={styles.discountInfo}>
-            קוד קופון מומש : {discountPercentage}% הנחה על המוצרים
-          </span>
-        </div>
-      )}
-      {orderType === "delivery" && (
-        <div className={styles.item}>
-          <span className={styles.itemPrice}>₪ 30</span>
-          <span className={styles.itemDescription}>תוספת משלוח</span>
-        </div>
-      )}
-      <div className={styles.totalPrice}>
-        <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
-          {discountPercentage !== 0 && (
-            <span
-              className={styles.amount}
-              style={{ textDecoration: "line-through" }}
-            >
-              ₪ {originalTotalPrice}
-            </span>
+      <section className={styles.receipt} aria-labelledby="summary-items">
+        <h2 id="summary-items" className={styles.title}>
+          סיכום פריטים
+        </h2>
+        <ul className={styles.lines}>
+          {cart.items.map((item) => (
+            <li key={item.id} className={styles.item}>
+              <span className={styles.itemDescription}>
+                {item.name}
+                <span className={styles.qty}>× {item.quantity}</span>
+              </span>
+              <span className="price">₪ {item.price * item.quantity}</span>
+            </li>
+          ))}
+          {orderType === "delivery" && (
+            <li className={styles.item}>
+              <span className={styles.itemDescription}>תוספת משלוח</span>
+              <span className="price">₪ 30</span>
+            </li>
           )}
+        </ul>
 
-          <span className={styles.amount}>
-            ₪ {discountedPrice + totalDeliveryPrice}
+        {discountPercentage !== 0 && (
+          <p className={styles.discountMessage}>
+            קוד קופון מומש : {discountPercentage}% הנחה על המוצרים
+          </p>
+        )}
+
+        <div className={styles.totalPrice}>
+          <span>מחיר כולל לתשלום</span>
+          <span className={styles.amounts}>
+            {discountPercentage !== 0 && (
+              <s className={`price ${styles.was}`}>₪ {originalTotalPrice}</s>
+            )}
+            <span className={`price ${styles.amount}`}>₪ {finalPrice}</span>
           </span>
         </div>
-        <span className={styles.description}>מחיר כולל לתשלום</span>
-      </div>
 
-      <input
-        type="text"
-        value={couponCode}
-        onChange={(e) => setCouponCode(e.target.value)}
-        placeholder="הזן קוד קופון"
-        className={styles.couponInput}
-      />
-      <button onClick={handleCouponCode} className={styles.couponButton}>
-        ממש קוד קופון
-      </button>
-      {couponMessage && (
-        <div className={styles.couponMessage}>{couponMessage}</div>
-      )}
+        {destination && (
+          <dl className={styles.meta}>
+            <div>
+              <dt>{orderType === "delivery" ? "כתובת משלוח" : "נקודת איסוף"}</dt>
+              <dd>{destination}</dd>
+            </div>
+            <div>
+              <dt>שם</dt>
+              <dd>
+                {customer.firstName} {customer.lastName}
+              </dd>
+            </div>
+            <div>
+              <dt>טלפון</dt>
+              <dd dir="ltr">{customer.phoneNumber}</dd>
+            </div>
+          </dl>
+        )}
+      </section>
 
-      {loading ? (
-        <Loader />
-      ) : (
+      <form className={styles.coupon} onSubmit={handleCouponCode}>
+        <label htmlFor="coupon" className="field-label">
+          יש לכם קוד קופון?
+        </label>
+        <div className={styles.couponRow}>
+          <input
+            id="coupon"
+            type="text"
+            value={couponCode}
+            onChange={(e) => setCouponCode(e.target.value)}
+            placeholder="הזן קוד קופון"
+            className={`input ${styles.couponInput}`}
+            autoComplete="off"
+            enterKeyHint="done"
+          />
+          <button type="submit" className={`btn btn-outline ${styles.couponButton}`}>
+            ממש קוד קופון
+          </button>
+        </div>
+        {couponMessage && (
+          <p
+            className={styles.couponMessage}
+            data-valid={couponValid}
+            role="status"
+          >
+            {couponMessage}
+          </p>
+        )}
+      </form>
+
+      <div className={styles.placeOrder}>
+        {loading && <Loader />}
         <button
-          style={{ textDecoration: "none", textAlign: "center" }}
-          className={styles.button}
+          type="button"
+          className={`btn btn-lg btn-block ${styles.orderButton}`}
           onClick={handleOrder}
+          disabled={loading}
         >
-          בצע הזמנה
+          <span>בצע הזמנה</span>
+          <span className="price">₪ {finalPrice}</span>
         </button>
-      )}
+      </div>
     </div>
   );
 }

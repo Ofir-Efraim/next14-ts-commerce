@@ -4,7 +4,10 @@ import { CustomerContext } from "@/app/CustomerContext";
 import ReactGoogleAutocomplete from "react-google-autocomplete";
 import { Customer, location } from "@/app/types";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { getLocations } from "@/app/api";
+import Steps from "@components/Steps/Steps";
+
 export default function CheckoutForm() {
   const [locations, setLocations] = useState<location[]>([]);
   const fetchLocations = async () => {
@@ -54,105 +57,142 @@ export default function CheckoutForm() {
     setFormError(null); // Clear any previous form error
   };
 
+  const isDelivery = orderType === "delivery";
+
   return (
-    <form className={styles.form} onSubmit={handleSubmit}>
-      <label htmlFor="firstName" className={styles.label}>
-        שם פרטי
-      </label>
-      <input
-        className={styles.input}
-        placeholder="הכנס שם פרטי"
-        type="text"
-        id="firstName"
-        value={customer.firstName}
-        onChange={handleInputChange}
-        required
-      />
-      <label htmlFor="lastName" className={styles.label}>
-        שם משפחה
-      </label>
-      <input
-        className={styles.input}
-        placeholder="הכנס שם משפחה"
-        type="text"
-        id="lastName"
-        value={customer.lastName}
-        onChange={handleInputChange}
-        required
-      />
-      <label htmlFor="phoneNumber" className={styles.label}>
-        מספר טלפון
-      </label>
-      <input
-        className={styles.input}
-        placeholder="הכנס מספר טלפון"
-        type="tel"
-        id="phoneNumber"
-        value={customer.phoneNumber}
-        onChange={handleInputChange}
-        required
-      />
-      <label htmlFor="email" className={styles.label}>
-        כתובת מייל
-      </label>
-      <input
-        className={styles.input}
-        placeholder="הכנס כתובת מייל"
-        type="email"
-        id="email"
-        value={customer.email}
-        onChange={handleInputChange}
-        required
-      />
-      {orderType === "delivery" ? (
-        <>
-          <label htmlFor="address" className={styles.label}>
-            כתובת משלוח
+    <div className="page page-narrow">
+      <Steps current={1} />
+      <Link href="/checkout" className={styles.back}>
+        שינוי אופן קבלה
+      </Link>
+      <h1 className="page-title">
+        {isDelivery ? "פרטים למשלוח" : "פרטים לאיסוף עצמי"}
+      </h1>
+      <form className={`card ${styles.form}`} onSubmit={handleSubmit}>
+        <div className={styles.row}>
+          <div className="field">
+            <label htmlFor="firstName" className="field-label">
+              שם פרטי
+            </label>
+            <input
+              className="input"
+              placeholder="הכנס שם פרטי"
+              type="text"
+              id="firstName"
+              autoComplete="given-name"
+              enterKeyHint="next"
+              value={customer.firstName}
+              onChange={handleInputChange}
+              required
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="lastName" className="field-label">
+              שם משפחה
+            </label>
+            <input
+              className="input"
+              placeholder="הכנס שם משפחה"
+              type="text"
+              id="lastName"
+              autoComplete="family-name"
+              enterKeyHint="next"
+              value={customer.lastName}
+              onChange={handleInputChange}
+              required
+            />
+          </div>
+        </div>
+        <div className="field">
+          <label htmlFor="phoneNumber" className="field-label">
+            מספר טלפון
           </label>
-          <ReactGoogleAutocomplete
-            className={styles.input}
+          <input
+            className="input"
+            placeholder="הכנס מספר טלפון"
+            type="tel"
+            inputMode="numeric"
+            id="phoneNumber"
+            autoComplete="tel-national"
+            enterKeyHint="next"
+            value={customer.phoneNumber}
             onChange={handleInputChange}
-            id="address"
-            defaultValue={customer.address ? customer.address : ""}
-            apiKey={process.env.GOOGLE_API_KEY}
-            onPlaceSelected={handleAddressSelect}
-            options={{
-              types: ["address"],
-              componentRestrictions: { country: "il" },
-            }}
-            language="he"
+            aria-invalid={formError ? true : undefined}
+            aria-describedby={formError ? "form-error" : undefined}
             required
           />
-        </>
-      ) : (
-        <>
-          <label htmlFor="pickupSpot" className={styles.label}>
-            נקודת איסוף
+        </div>
+        <div className="field">
+          <label htmlFor="email" className="field-label">
+            כתובת מייל
           </label>
-          <select
-            className={styles.input}
-            id="pickupSpot"
-            value={customer.pickupSpot ? customer.pickupSpot : ""}
-            onChange={handleSelectChange}
+          <input
+            className="input"
+            placeholder="הכנס כתובת מייל"
+            type="email"
+            id="email"
+            autoComplete="email"
+            enterKeyHint="next"
+            value={customer.email}
+            onChange={handleInputChange}
             required
-          >
-            <option value="" disabled hidden>
-              בחר נקודת איסוף
-            </option>
-            {locations.map((location) => (
-              <option key={location.id} value={location.name}>
-                {location.name}
+          />
+        </div>
+        {isDelivery ? (
+          <div className="field">
+            <label htmlFor="address" className="field-label">
+              כתובת משלוח
+            </label>
+            <ReactGoogleAutocomplete
+              className="input"
+              onChange={handleInputChange}
+              id="address"
+              defaultValue={customer.address ? customer.address : ""}
+              apiKey={process.env.GOOGLE_API_KEY}
+              onPlaceSelected={handleAddressSelect}
+              options={{
+                types: ["address"],
+                componentRestrictions: { country: "il" },
+              }}
+              language="he"
+              placeholder="רחוב, מספר ועיר"
+              required
+            />
+          </div>
+        ) : (
+          <div className="field">
+            <label htmlFor="pickupSpot" className="field-label">
+              נקודת איסוף
+            </label>
+            <select
+              className="input"
+              id="pickupSpot"
+              value={customer.pickupSpot ? customer.pickupSpot : ""}
+              onChange={handleSelectChange}
+              required
+            >
+              <option value="" disabled hidden>
+                בחר נקודת איסוף
               </option>
-            ))}
-          </select>
-        </>
-      )}
+              {locations.map((location) => (
+                <option key={location.id} value={location.name}>
+                  {location.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
-      {formError && <p style={{ color: "red" }}>{formError}</p>}
+        {formError && (
+          <p id="form-error" className={styles.error} role="alert">
+            {formError}
+          </p>
+        )}
 
-      <button type="submit" className={styles.button}>
-        סיכום הזמנה
-      </button>
-    </form>
+        <button type="submit" className={`btn btn-lg btn-block ${styles.submit}`}>
+          סיכום הזמנה
+        </button>
+      </form>
+    </div>
   );
 }

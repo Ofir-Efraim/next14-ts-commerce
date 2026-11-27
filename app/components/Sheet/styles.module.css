@@ -1,0 +1,133 @@
+/* Phone: bottom sheet. Desktop: centered dialog. Stays mounted so the exit
+   runs the same path back. */
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s linear 350ms;
+}
+
+.root[data-open="true"] {
+  visibility: visible;
+  pointer-events: auto;
+  transition: visibility 0s;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: oklch(22% 0.03 45 / 0.5);
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.root[data-open="true"] .backdrop {
+  opacity: 1;
+}
+
+.panel {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  max-height: 92svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--crumb);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  padding-bottom: var(--safe-bottom);
+  box-shadow: var(--shadow-2);
+  transform: translateY(100%);
+  transition: transform 350ms var(--ease-drawer);
+  outline: none;
+}
+
+.root[data-open="true"] .panel {
+  transform: translateY(0);
+  transition-duration: 500ms;
+}
+
+.head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-5) var(--s-5) var(--s-3);
+}
+
+.grabber {
+  position: absolute;
+  top: 0.6rem;
+  inset-inline: 0;
+  margin-inline: auto;
+  width: 2.75rem;
+  height: 5px;
+  border-radius: var(--pill);
+  background: var(--line-strong);
+}
+
+.title {
+  font-size: var(--text-sm);
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--text-2);
+}
+
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  border: none;
+  border-radius: var(--r-md);
+  background: transparent;
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out), background-color 180ms ease;
+}
+
+.close:active {
+  transform: scale(0.92);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .close:hover {
+    background: var(--crust);
+  }
+}
+
+.body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--s-5) var(--s-6);
+}
+
+@media (min-width: 720px) {
+  .panel {
+    inset: 0;
+    margin: auto;
+    width: min(44rem, calc(100% - 3rem));
+    height: fit-content;
+    max-height: 88vh;
+    border-radius: var(--r-lg);
+    transform: scale(0.96);
+    opacity: 0;
+    transition:
+      transform 220ms var(--ease-out),
+      opacity 180ms ease;
+  }
+
+  .root[data-open="true"] .panel {
+    transform: scale(1);
+    opacity: 1;
+    transition-duration: 280ms, 220ms;
+  }
+
+  .grabber {
+    display: none;
+  }
+}

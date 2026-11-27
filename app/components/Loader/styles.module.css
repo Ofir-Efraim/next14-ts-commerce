@@ -1,36 +1,62 @@
 .backdrop {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.5);
-    /* Adjust opacity as needed */
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.text {
-    font-size: 16px;
-    /* Adjust font size as needed */
-    color: #000;
-    /* Adjust text color as needed */
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: oklch(22% 0.03 45 / 0.5);
+  animation: fade 200ms ease both;
 }
 
 .loaderContainer {
-    width: 150px;
-    height: 150px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
-    gap: 10px;
-    background-color: white;
-    border-radius: 8px;
-    /* Optional: Add border radius */
-    padding: 20px;
-    /* Add padding for better spacing */
-    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
-    /* Add shadow for depth */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 10rem;
+  padding: var(--s-5) var(--s-6);
+  background: var(--crumb);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-2);
+  animation: pop 250ms var(--ease-out) both;
+}
+
+.spinner {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  border: 3px solid var(--line);
+  border-top-color: var(--cocoa);
+  animation: spin 700ms linear infinite;
+}
+
+.text {
+  font-weight: 700;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 1.5s !important;
+    animation-iteration-count: infinite !important;
+  }
 }

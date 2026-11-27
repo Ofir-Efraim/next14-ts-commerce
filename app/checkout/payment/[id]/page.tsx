@@ -23,11 +23,15 @@ export default function Home() {
   }, [id]);
   return (
     <main>
-      {order && (
-        <>
+      {order ? (
+        <div className="page page-narrow">
           <Payment order={order} />
           <Instructions />
-        </>
+        </div>
+      ) : (
+        <p className="redirect-note" role="status">
+          טוען את פרטי ההזמנה…
+        </p>
       )}
     </main>
   );

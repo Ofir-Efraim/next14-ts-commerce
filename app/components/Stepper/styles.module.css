@@ -1,0 +1,70 @@
+/* Outline stepper: same footprint as the "add" button it replaces */
+.stepper {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-height: 2.75rem;
+  border: 1px solid var(--cocoa);
+  border-radius: var(--r-md);
+  background: var(--cocoa);
+  color: var(--on-cocoa);
+  overflow: hidden;
+}
+
+.step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color 150ms ease;
+}
+
+.step:active {
+  background: oklch(100% 0 0 / 0.16);
+}
+
+.step svg {
+  transition: transform 120ms var(--ease-out);
+}
+
+.step:active svg {
+  transform: scale(0.85);
+}
+
+.value {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.stepper[data-size="sm"] {
+  width: auto;
+}
+
+.stepper[data-size="sm"] .value {
+  min-width: 2rem;
+}
+
+.stepper[data-size="lg"] {
+  min-height: 3.5rem;
+}
+
+.stepper[data-size="lg"] .step {
+  width: 3.5rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .step:hover {
+    background: oklch(100% 0 0 / 0.1);
+  }
+}

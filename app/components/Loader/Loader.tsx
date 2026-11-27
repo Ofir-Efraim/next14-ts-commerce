@@ -1,17 +1,11 @@
 import React from "react";
-import { TailSpin } from "react-loader-spinner";
 import styles from "./styles.module.css";
 export default function Loader() {
   return (
-    <div className={styles.backdrop}>
+    <div className={styles.backdrop} role="alertdialog" aria-busy="true" aria-label="מבצע הזמנה">
       <div className={styles.loaderContainer}>
+        <span className={styles.spinner} aria-hidden="true" />
         <p className={styles.text}>מבצע הזמנה</p>
-        <TailSpin
-          color="#000"
-          height={60}
-          width={60}
-          // className={styles.loader}
-        />
       </div>
     </div>
   );

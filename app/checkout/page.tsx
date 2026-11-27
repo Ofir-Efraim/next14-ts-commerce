@@ -1,8 +1,7 @@
 "use client";
 import styles from "./styles.module.css";
-import { DeliveryDining, TakeoutDining } from "@mui/icons-material";
 import CheckoutButton from "../components/CheckoutButton/CheckoutButton";
-import Link from "next/link";
+import Steps from "../components/Steps/Steps";
 import { CartContext } from "@/app/CartContext";
 import { useContext, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -19,26 +18,24 @@ export default function Home() {
   return (
     <main>
       {cart.items.length === 0 ? (
-        <p style={{ textAlign: "center", fontSize: "28px", direction: "rtl" }}>
-          עגלה ריקה, עובר למוצרים ...
-        </p>
+        <p className="redirect-note">עגלה ריקה, עובר למוצרים ...</p>
       ) : (
-        <div className={styles.checkoutContainer}>
+        <div className="page page-narrow">
+          <Steps current={1} />
+          <h1 className="page-title">איך תרצו לקבל את ההזמנה?</h1>
           <div className={styles.buttonsContainer}>
-            <Link
-              color="#000"
-              className={styles.link}
-              href={"/checkout/delivery"}
-            >
-              <CheckoutButton text="משלוח" Icon={DeliveryDining} />
-            </Link>
-            <Link
-              color="#000"
-              className={styles.link}
-              href={"/checkout/pickup"}
-            >
-              <CheckoutButton text="איסוף עצמי \ בחר נקודת איסוף" Icon={TakeoutDining} />
-            </Link>
+            <CheckoutButton
+              href="/checkout/delivery"
+              text="משלוח"
+              detail="עד הכתובת שלכם"
+              cost="תוספת 30 ₪"
+            />
+            <CheckoutButton
+              href="/checkout/pickup"
+              text="איסוף עצמי \ בחר נקודת איסוף"
+              detail="מאחת מנקודות האיסוף"
+              cost="ללא עלות"
+            />
           </div>
         </div>
       )}

@@ -1,17 +1,30 @@
 .emptyCartContainer {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-top: 20px;
   flex-direction: column;
-  @media (min-width: 960px) {
-    width: 50%;
-    margin-top: 20px;
-  }
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-8) var(--s-4);
+  text-align: center;
+  border-top: var(--hairline);
+  border-bottom: var(--hairline);
 }
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 5.5rem;
+  height: 5.5rem;
+  color: var(--cocoa);
+}
+
 .label {
-  font-size: 28px;
-  direction: rtl;
-  font-weight: 500;
-  color: #212529;
+  font-size: var(--text-xl);
+  color: var(--cocoa);
+  margin-top: var(--s-2);
+}
+
+.hint {
+  color: var(--text-2);
+  margin-bottom: var(--s-3);
 }

@@ -1,17 +1,32 @@
-import type { Metadata } from "next";
-import { Lato } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Assistant, Frank_Ruhl_Libre } from "next/font/google";
 import "./globals.css";
 import Header from "@components/Header/Header";
 import Footer from "@components/Footer/Footer";
 import CombinedProvider from "./CombinedProvider";
-const lato = Lato({
-  subsets: ["latin"],
-  weight: ["100", "300", "400", "700", "900"],
+
+const assistant = Assistant({
+  subsets: ["hebrew", "latin"],
+  display: "swap",
+  variable: "--font-assistant",
+});
+
+const frank = Frank_Ruhl_Libre({
+  subsets: ["hebrew", "latin"],
+  display: "swap",
+  variable: "--font-frank",
 });
 
 export const metadata: Metadata = {
   title: "צחם",
   description: "צחם - לחם בריאות מצמחים",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#f8f3ea",
 };
 
 export default function RootLayout({
@@ -20,7 +35,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html
+      lang="he"
+      dir="rtl"
+      className={`${assistant.variable} ${frank.variable}`}
+    >
       <head>
         <link
           rel="icon"
@@ -35,7 +54,7 @@ export default function RootLayout({
           sizes="<generated>"
         />
       </head>
-      <body className={lato.className}>
+      <body>
         <CombinedProvider>
           <div className="container">
             <Header />
