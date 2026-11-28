@@ -29,6 +29,12 @@
   border-radius: var(--r-md);
 }
 
+.hint {
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
 .submit {
   margin-top: var(--s-2);
 }

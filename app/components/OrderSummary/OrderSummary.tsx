@@ -8,6 +8,7 @@ import { submitOrder, is_coupon_code_valid } from "@/app/api";
 import { AxiosError } from "axios";
 import Loader from "../Loader/Loader";
 import Steps from "../Steps/Steps";
+import { addressWithCity, deliveryFee } from "@/app/delivery";
 
 export default function OrderSummary() {
   const { cart } = useContext(CartContext);
@@ -24,15 +25,18 @@ export default function OrderSummary() {
   const handleOrder = async () => {
     setLoading(true);
     const totalProductPrice = cart.totalPrice;
-    const totalDeliveryPrice = orderType === "delivery" ? 30 : 0;
+    const totalDeliveryPrice =
+      orderType === "delivery" ? deliveryFee(customer.deliveryCity) : 0;
     const discountedPrice = Math.floor(
-      totalProductPrice * (1 - discountPercentage / 100)
+      totalProductPrice * (1 - discountPercentage / 100),
     );
 
-    const { address, pickupSpot, ...customerDetails } = customer;
+    const { address, pickupSpot, deliveryCity, ...customerDetails } = customer;
     const order = {
       ...customerDetails,
-      ...(orderType === "delivery" ? { address } : { pickupSpot }),
+      ...(orderType === "delivery"
+        ? { address: addressWithCity(address, deliveryCity) }
+        : { pickupSpot }),
       products: cart.items,
       totalPrice: discountedPrice + totalDeliveryPrice,
       status: "new",
@@ -60,7 +64,7 @@ export default function OrderSummary() {
         setDiscountPercentage(response.data.discount_percentage);
         setCouponValid(true);
         setCouponMessage(
-          `קוד קופון תקין, חסכת ${response.data.discount_percentage}%!`
+          `קוד קופון תקין, חסכת ${response.data.discount_percentage}%!`,
         );
       } else {
         setDiscountPercentage(0);
@@ -73,20 +77,25 @@ export default function OrderSummary() {
   };
 
   const totalProductPrice = cart.totalPrice;
-  const totalDeliveryPrice = orderType === "delivery" ? 30 : 0;
+  const totalDeliveryPrice =
+    orderType === "delivery" ? deliveryFee(customer.deliveryCity) : 0;
   const discountedPrice = Math.floor(
-    totalProductPrice * (1 - discountPercentage / 100)
+    totalProductPrice * (1 - discountPercentage / 100),
   );
   const originalTotalPrice = totalProductPrice + totalDeliveryPrice;
   const finalPrice = discountedPrice + totalDeliveryPrice;
   const destination =
-    orderType === "delivery" ? customer.address : customer.pickupSpot;
+    orderType === "delivery"
+      ? addressWithCity(customer.address, customer.deliveryCity)
+      : customer.pickupSpot;
 
   return (
     <div className={`page page-narrow ${styles.page}`}>
       <Steps current={2} />
       <Link
-        href={orderType === "delivery" ? "/checkout/delivery" : "/checkout/pickup"}
+        href={
+          orderType === "delivery" ? "/checkout/delivery" : "/checkout/pickup"
+        }
         className={styles.back}
       >
         עריכת פרטים
@@ -109,8 +118,12 @@ export default function OrderSummary() {
           ))}
           {orderType === "delivery" && (
             <li className={styles.item}>
-              <span className={styles.itemDescription}>תוספת משלוח</span>
-              <span className="price">₪ 30</span>
+              <span className={styles.itemDescription}>
+                {customer.deliveryCity
+                  ? `משלוח ל${customer.deliveryCity}`
+                  : "משלוח"}
+              </span>
+              <span className="price">₪ {totalDeliveryPrice}</span>
             </li>
           )}
         </ul>
@@ -134,7 +147,9 @@ export default function OrderSummary() {
         {destination && (
           <dl className={styles.meta}>
             <div>
-              <dt>{orderType === "delivery" ? "כתובת משלוח" : "נקודת איסוף"}</dt>
+              <dt>
+                {orderType === "delivery" ? "כתובת משלוח" : "נקודת איסוף"}
+              </dt>
               <dd>{destination}</dd>
             </div>
             <div>
@@ -166,7 +181,10 @@ export default function OrderSummary() {
             autoComplete="off"
             enterKeyHint="done"
           />
-          <button type="submit" className={`btn btn-outline ${styles.couponButton}`}>
+          <button
+            type="submit"
+            className={`btn btn-outline ${styles.couponButton}`}
+          >
             ממש קוד קופון
           </button>
         </div>

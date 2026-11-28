@@ -27,8 +27,8 @@ export default function Home() {
             <CheckoutButton
               href="/checkout/delivery"
               text="משלוח"
-              detail="עד הכתובת שלכם"
-              cost="תוספת 30 ₪"
+              detail="לראשון לציון, רחובות, נס ציונה, תל אביב והרצליה"
+              cost="30-40 ₪"
             />
             <CheckoutButton
               href="/checkout/pickup"

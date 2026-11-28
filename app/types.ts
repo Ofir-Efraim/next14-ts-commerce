@@ -36,6 +36,7 @@ export type Customer = {
   email: string;
   pickupSpot?: string;
   address?: string;
+  deliveryCity?: string;
 };
 
 export type OrderType = "delivery" | "pickup" | "";

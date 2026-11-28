@@ -7,6 +7,12 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { getLocations } from "@/app/api";
 import Steps from "@components/Steps/Steps";
+import {
+  DELIVERY_CITIES,
+  HOME_CITY,
+  HOME_CITY_FEE,
+  OTHER_CITY_FEE,
+} from "@/app/delivery";
 
 export default function CheckoutForm() {
   const [locations, setLocations] = useState<location[]>([]);
@@ -28,10 +34,10 @@ export default function CheckoutForm() {
     }));
   };
   const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const { value } = e.target;
+    const { id, value } = e.target;
     setCustomer((prevState: Customer) => ({
       ...prevState,
-      pickupSpot: value,
+      [id]: value,
     }));
   };
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -139,26 +145,55 @@ export default function CheckoutForm() {
           />
         </div>
         {isDelivery ? (
-          <div className="field">
-            <label htmlFor="address" className="field-label">
-              כתובת משלוח
-            </label>
-            <ReactGoogleAutocomplete
-              className="input"
-              onChange={handleInputChange}
-              id="address"
-              defaultValue={customer.address ? customer.address : ""}
-              apiKey={process.env.GOOGLE_API_KEY}
-              onPlaceSelected={handleAddressSelect}
-              options={{
-                types: ["address"],
-                componentRestrictions: { country: "il" },
-              }}
-              language="he"
-              placeholder="רחוב, מספר ועיר"
-              required
-            />
-          </div>
+          <>
+            <div className="field">
+              <label htmlFor="deliveryCity" className="field-label">
+                עיר
+              </label>
+              <select
+                className="input"
+                id="deliveryCity"
+                value={customer.deliveryCity ? customer.deliveryCity : ""}
+                onChange={handleSelectChange}
+                aria-describedby="delivery-zones"
+                required
+              >
+                <option value="" disabled hidden>
+                  בחר עיר
+                </option>
+                {DELIVERY_CITIES.map((city) => (
+                  <option key={city} value={city}>
+                    {city}
+                  </option>
+                ))}
+              </select>
+              <p id="delivery-zones" className={styles.hint}>
+                משלוחים לראשון לציון, רחובות, נס ציונה, תל אביב והרצליה בלבד.
+                משלוח ל{HOME_CITY} {HOME_CITY_FEE} ₪, לשאר הערים{" "}
+                {OTHER_CITY_FEE} ₪.
+              </p>
+            </div>
+            <div className="field">
+              <label htmlFor="address" className="field-label">
+                כתובת משלוח
+              </label>
+              <ReactGoogleAutocomplete
+                className="input"
+                onChange={handleInputChange}
+                id="address"
+                defaultValue={customer.address ? customer.address : ""}
+                apiKey={process.env.GOOGLE_API_KEY}
+                onPlaceSelected={handleAddressSelect}
+                options={{
+                  types: ["address"],
+                  componentRestrictions: { country: "il" },
+                }}
+                language="he"
+                placeholder="רחוב ומספר בית"
+                required
+              />
+            </div>
+          </>
         ) : (
           <div className="field">
             <label htmlFor="pickupSpot" className="field-label">
@@ -189,7 +224,10 @@ export default function CheckoutForm() {
           </p>
         )}
 
-        <button type="submit" className={`btn btn-lg btn-block ${styles.submit}`}>
+        <button
+          type="submit"
+          className={`btn btn-lg btn-block ${styles.submit}`}
+        >
           סיכום הזמנה
         </button>
       </form>
