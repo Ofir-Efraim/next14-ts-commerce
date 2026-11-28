@@ -8,7 +8,11 @@ import { submitOrder, is_coupon_code_valid } from "@/app/api";
 import { AxiosError } from "axios";
 import Loader from "../Loader/Loader";
 import Steps from "../Steps/Steps";
-import { addressWithCity, deliveryFee } from "@/app/delivery";
+import {
+  addressWithCity,
+  deliveryFee,
+  DELIVERY_MINIMUM,
+} from "@/app/delivery";
 
 export default function OrderSummary() {
   const { cart } = useContext(CartContext);
@@ -23,6 +27,10 @@ export default function OrderSummary() {
     return setDiscountPercentage(0);
   }, [setDiscountPercentage]);
   const handleOrder = async () => {
+    if (orderType === "delivery" && cart.totalPrice < DELIVERY_MINIMUM) {
+      alert(`מינימום הזמנה למשלוח ${DELIVERY_MINIMUM} ₪`);
+      return;
+    }
     setLoading(true);
     const totalProductPrice = cart.totalPrice;
     const totalDeliveryPrice =

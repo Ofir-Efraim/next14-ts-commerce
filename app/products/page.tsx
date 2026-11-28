@@ -23,7 +23,7 @@ export default function Home() {
         <header className={styles.head}>
           <h1 className={styles.title}>המוצרים שלנו</h1>
           <p className={styles.note}>
-            כל המוצרים טבעוניים, ללא גלוטן וללא סוכר. מינימום הזמנה 60 ₪.
+            כל המוצרים טבעוניים, ללא גלוטן וללא סוכר. מינימום הזמנה 60 ₪, ולמשלוח 120 ₪.
           </p>
         </header>
         {products.length > 0 ? (

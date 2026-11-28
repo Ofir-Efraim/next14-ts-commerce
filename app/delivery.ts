@@ -8,6 +8,10 @@ export const DELIVERY_CITIES = [
   "הרצליה",
 ] as const;
 
+// Minimum products total (before delivery fee) for delivery orders.
+// Pickup keeps the regular cart minimum.
+export const DELIVERY_MINIMUM = 120;
+
 export const HOME_CITY_FEE = 30;
 export const OTHER_CITY_FEE = 40;
 

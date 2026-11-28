@@ -41,8 +41,24 @@
   color: var(--cocoa);
 }
 
+.button[aria-disabled="true"] {
+  background: transparent;
+  border-style: dashed;
+  color: var(--text-3);
+}
+
+.button[aria-disabled="true"] .label,
+.button[aria-disabled="true"] .cost {
+  color: var(--text-3);
+}
+
+.button[aria-disabled="true"] .detail {
+  color: var(--cocoa);
+  font-weight: 600;
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .button:hover {
+  .button:not([aria-disabled="true"]):hover {
     border-color: var(--cocoa);
   }
 }

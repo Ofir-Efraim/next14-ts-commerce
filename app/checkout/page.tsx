@@ -5,9 +5,11 @@ import Steps from "../components/Steps/Steps";
 import { CartContext } from "@/app/CartContext";
 import { useContext, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { DELIVERY_MINIMUM } from "@/app/delivery";
 export default function Home() {
   const { cart } = useContext(CartContext);
   const router = useRouter();
+  const deliveryMissing = Math.max(0, DELIVERY_MINIMUM - cart.totalPrice);
   useEffect(() => {
     if (cart.items.length === 0) {
       if (typeof window !== "undefined") {
@@ -27,8 +29,13 @@ export default function Home() {
             <CheckoutButton
               href="/checkout/delivery"
               text="משלוח"
-              detail="לראשון לציון, רחובות, נס ציונה, תל אביב והרצליה"
+              detail={
+                deliveryMissing > 0
+                  ? `מינימום ${DELIVERY_MINIMUM} ₪ למשלוח. חסרים עוד ${deliveryMissing} ₪.`
+                  : "לראשון לציון, רחובות, נס ציונה, תל אביב והרצליה"
+              }
               cost="30-40 ₪"
+              disabled={deliveryMissing > 0}
             />
             <CheckoutButton
               href="/checkout/pickup"
