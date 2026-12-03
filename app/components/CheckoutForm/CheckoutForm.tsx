@@ -8,10 +8,11 @@ import Link from "next/link";
 import { getLocations } from "@/app/api";
 import Steps from "@components/Steps/Steps";
 import {
-  DELIVERY_CITIES,
-  HOME_CITY,
-  HOME_CITY_FEE,
-  OTHER_CITY_FEE,
+  DELIVERY_ZONES,
+  MAX_DELIVERY_FEE,
+  MIN_DELIVERY_FEE,
+  deliveryFee,
+  isOtherArea,
 } from "@/app/delivery";
 
 export default function CheckoutForm() {
@@ -64,6 +65,8 @@ export default function CheckoutForm() {
   };
 
   const isDelivery = orderType === "delivery";
+  const city = customer.deliveryCity;
+  const otherArea = isOtherArea(city);
 
   return (
     <div className="page page-narrow">
@@ -161,16 +164,22 @@ export default function CheckoutForm() {
                 <option value="" disabled hidden>
                   בחר עיר
                 </option>
-                {DELIVERY_CITIES.map((city) => (
-                  <option key={city} value={city}>
-                    {city}
-                  </option>
+                {DELIVERY_ZONES.map((zone) => (
+                  <optgroup key={zone.fee} label={`משלוח ${zone.fee} ₪`}>
+                    {zone.cities.map((zoneCity) => (
+                      <option key={zoneCity} value={zoneCity}>
+                        {zoneCity}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
               <p id="delivery-zones" className={styles.hint}>
-                משלוחים לראשון לציון, רחובות, נס ציונה, תל אביב והרצליה בלבד.
-                משלוח ל{HOME_CITY} {HOME_CITY_FEE} ₪, לשאר הערים{" "}
-                {OTHER_CITY_FEE} ₪.
+                {!city
+                  ? `מחיר המשלוח לפי אזור: ${MIN_DELIVERY_FEE}-${MAX_DELIVERY_FEE} ₪.`
+                  : otherArea
+                    ? `משלוח לאזור אחר במרכז או בשפלה: ${deliveryFee(city)} ₪, בתיאום מראש. ניצור קשר לתיאום המשלוח.`
+                    : `משלוח ל${city}: ${deliveryFee(city)} ₪.`}
               </p>
             </div>
             <div className="field">
@@ -189,7 +198,7 @@ export default function CheckoutForm() {
                   componentRestrictions: { country: "il" },
                 }}
                 language="he"
-                placeholder="רחוב ומספר בית"
+                placeholder={otherArea ? "רחוב, מספר ועיר" : "רחוב ומספר בית"}
                 required
               />
             </div>
