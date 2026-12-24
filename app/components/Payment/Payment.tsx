@@ -40,7 +40,7 @@ export default function Payment({ order }: paymentProps) {
           rel="noopener noreferrer"
           target="_blank"
           className={`btn btn-lg btn-block ${styles.paymentButton}`}
-          href="https://links.payboxapp.com/G2TeFvil0Ub"
+          href="https://links.payboxapp.com/XfoYXfkF88b"
         >
           <Image width={28} height={28} src={paybox} alt="" />
           תשלום ב-PayBox
